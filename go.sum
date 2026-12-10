@@ -24,8 +24,8 @@ github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.15 h1:g2qcH0dUfjjigOI+HQ
 github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.15/go.mod h1:yGE7vsxRwTs6YBSYcE1j/KNA7EmAGEgBX+TAH0AAvk0=
 github.com/aws/aws-sdk-go-v2/internal/v4a v1.5.15 h1:XKIkHY7yRHnTJrixMmcA1qIm3qenDe/vmOtf/xiuWYE=
 github.com/aws/aws-sdk-go-v2/internal/v4a v1.5.15/go.mod h1:HqYW3gHCQl0tF6dO7kXgc0wFe1Yng0hgCEI7Xa3rK54=
-github.com/aws/aws-sdk-go-v2/service/bedrockruntime v1.64.2 h1:9sLx74uZCImiXQ9lePMvnFen43s9FYaoJ9xul4jjAHY=
-github.com/aws/aws-sdk-go-v2/service/bedrockruntime v1.64.2/go.mod h1:nMT/LeAW7hAuZuJVx++0/Ke7IL4IIAKLpTgUty49TEI=
+github.com/aws/aws-sdk-go-v2/service/bedrockruntime v1.64.3 h1:ExLM1L75mASup3WUx7aJwjTys16augsSEnPORCL+faw=
+github.com/aws/aws-sdk-go-v2/service/bedrockruntime v1.64.3/go.mod h1:qWZ3OPd5S8DcQWxI3uWDB5MrdFnZRJW+dcpPFlBe12U=
 github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding v1.13.27 h1:2jIfOe8ZuoStxOkRtVU45zxgvt/qeIRChhm2USOS6g8=
 github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding v1.13.27/go.mod h1:LpMjYa8iT3kMkAxsVCGfyXkBDOOKsziY6S2wSpEvY70=
 github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.15 h1:ds6Pm/S5xYXPmiqyebd0AeK0zHAAO7qHP1+JZauFnpA=
