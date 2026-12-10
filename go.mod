@@ -10,7 +10,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/config v1.33.23
 	github.com/aws/aws-sdk-go-v2/service/bedrockruntime v1.64.2
 	golang.org/x/sys v0.51.0
-	google.golang.org/genai v1.79.1
+	google.golang.org/genai v1.80.0
 	modernc.org/sqlite v1.63.0
 )
 
