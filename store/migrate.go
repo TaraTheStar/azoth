@@ -4,11 +4,16 @@ package store
 
 import (
 	"database/sql"
+	"errors"
 	"fmt"
 	"io/fs"
 	"sort"
 	"strconv"
 )
+
+// ErrNewerDatabase is returned by Migrate for a database whose version is
+// past every migration it was given: a newer program wrote it.
+var ErrNewerDatabase = errors.New("the database was written by a newer version of this program")
 
 // Migrate applies every migration in fsys under dir whose version is newer
 // than the database's current PRAGMA user_version. A migration is a file
@@ -23,6 +28,11 @@ import (
 // (user_version is part of the SQLite header and is itself transactional,
 // so the cursor reverts too) — never a half-applied schema with a stale
 // cursor. Migration N runs only if user_version < N.
+//
+// A database newer than the newest migration is refused with
+// ErrNewerDatabase and left as it is. This program does not know what the
+// newer one changed, and would read it wrongly or write what the newer one
+// no longer expects.
 //
 // fsys is an fs.FS (not a concrete embed.FS) so the runner is unit-testable
 // with fstest.MapFS; the caller keeps its own `//go:embed migrations/*.sql`
@@ -61,6 +71,13 @@ func Migrate(db *sql.DB, fsys fs.FS, dir string) error {
 	var current int
 	if err := db.QueryRow(`PRAGMA user_version`).Scan(&current); err != nil {
 		return fmt.Errorf("read user_version: %w", err)
+	}
+	newest := 0
+	if len(migs) > 0 {
+		newest = migs[len(migs)-1].version
+	}
+	if current > newest {
+		return fmt.Errorf("%w: it is at version %d, and this one knows up to %d", ErrNewerDatabase, current, newest)
 	}
 
 	for _, m := range migs {
