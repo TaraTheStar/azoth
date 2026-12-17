@@ -79,12 +79,12 @@ func TestBaseDirs_XDGEnvWins(t *testing.T) {
 func TestRuntimeDir_XDGSet(t *testing.T) {
 	clearXDG(t)
 	t.Setenv("XDG_RUNTIME_DIR", "/run/user/1000")
-	l := Layout{App: "namtar", RuntimeFallback: FallbackToTemp}
+	l := Layout{App: "grimoire", RuntimeFallback: FallbackToTemp}
 	got, err := l.RuntimeDir()
 	if err != nil {
 		t.Fatalf("err = %v", err)
 	}
-	if want := "/run/user/1000/namtar"; got != want {
+	if want := "/run/user/1000/grimoire"; got != want {
 		t.Fatalf("got %q, want %q", got, want)
 	}
 }
@@ -103,12 +103,12 @@ func TestRuntimeDir_DefaultFallbackIsState(t *testing.T) {
 
 func TestRuntimeDir_TempFallback(t *testing.T) {
 	clearXDG(t)
-	l := Layout{App: "namtar", RuntimeFallback: FallbackToTemp}
+	l := Layout{App: "grimoire", RuntimeFallback: FallbackToTemp}
 	got, err := l.RuntimeDir()
 	if err != nil {
 		t.Fatalf("err = %v", err)
 	}
-	want := filepath.Join(os.TempDir(), fmt.Sprintf("namtar-%d", os.Getuid()))
+	want := filepath.Join(os.TempDir(), fmt.Sprintf("grimoire-%d", os.Getuid()))
 	if got != want {
 		t.Fatalf("got %q, want %q", got, want)
 	}

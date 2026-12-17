@@ -31,7 +31,7 @@ import (
 // zero value is unusable — App is required; construct it as a literal:
 //
 //	paths.Layout{App: "enso"}                                    // RuntimeDir → StateDir when unset
-//	paths.Layout{App: "namtar", RuntimeFallback: paths.FallbackToTemp}
+//	paths.Layout{App: "grimoire", RuntimeFallback: paths.FallbackToTemp}
 type Layout struct {
 	// App is the per-application directory suffix (e.g. "enso" →
 	// ~/.config/enso). Required; every helper returns an error when App
