@@ -18,6 +18,17 @@ the module proxy and the rewritten history, kept for the record.
 
 ## [Unreleased]
 
+## [1.2.0] — 2026-12-16
+
+Security release, and one behaviour change in `store`. Adds
+`store.ErrNewerDatabase`; nothing is removed or renamed.
+
+### Security
+
+- **`golang.org/x/net` 0.62.0 → 0.64.0.** Fixes GO-2026-7051, excessive CPU
+  in IDNA processing, reachable in v1.1.8 from `llm.OpenAIClient`, and
+  GO-2026-7052.
+
 ### Changed
 
 - **`store.Migrate` refuses a database newer than the program.** It used to
@@ -25,6 +36,15 @@ the module proxy and the rewritten history, kept for the record.
   against a schema it had never seen. It now returns the new
   `store.ErrNewerDatabase` and leaves the database alone. A consumer that is
   rolled back past a migration stops at start-up instead of running.
+
+### Other
+
+- Dependency bumps collected since v1.1.8, all via Dependabot:
+  `aws-sdk-go-v2/config` 1.33.10 → 1.33.23,
+  `aws-sdk-go-v2/service/bedrockruntime` 1.63.7 → 1.64.3,
+  `golang.org/x/sys` 0.49.0 → 0.51.0, `google.golang.org/genai` 1.76.0 → 1.80.0,
+  `modernc.org/sqlite` 1.61.0 → 1.63.0, and the transitive AWS, Google
+  Cloud, OpenTelemetry and gRPC packages.
 
 ## [1.1.8] — 2026-10-31
 
@@ -327,7 +347,8 @@ Initial extraction of ensō's OpenAI-compatible LLM client.
 - `llm/llmtest` — programmable `ChatClient` mock: scheduled `Script`
   turns, recorded `Calls`, and `NewT` for leftover-script assertions.
 
-[Unreleased]: https://github.com/TaraTheStar/azoth/compare/v1.1.8...HEAD
+[Unreleased]: https://github.com/TaraTheStar/azoth/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/TaraTheStar/azoth/releases/tag/v1.2.0
 [1.1.8]: https://github.com/TaraTheStar/azoth/releases/tag/v1.1.8
 [1.1.7]: https://github.com/TaraTheStar/azoth/releases/tag/v1.1.7
 [1.1.6]: https://github.com/TaraTheStar/azoth/releases/tag/v1.1.6
