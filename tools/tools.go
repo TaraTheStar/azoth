@@ -8,13 +8,13 @@
 // its own default-set wiring.
 //
 // The one thing that genuinely differs between apps is the request-scoped
-// value threaded into every Run: enso's ~34-field AgentContext vs namtar's
+// value threaded into every Run: enso's ~34-field AgentContext vs a daemon's
 // small Context. So Tool and Registry are parameterized on that type:
 //
 //	// enso
 //	type Tool = tools.Tool[AgentContext]
 //	type Registry = tools.Registry[AgentContext]
-//	// namtar
+//	// a daemon
 //	type Tool = tools.Tool[Context]
 //	type Registry = tools.Registry[Context]
 //
@@ -50,7 +50,7 @@ type Tool[Ctx any] interface {
 
 // Result separates what the model sees from what the app keeps. It is the
 // superset of the apps' result shapes: an app that doesn't use a field simply
-// leaves it zero (e.g. namtar sets only LLMOutput/FullOutput).
+// leaves it zero (e.g. a daemon may set only LLMOutput/FullOutput).
 type Result struct {
 	// LLMOutput is the (possibly truncated) text fed back to the model.
 	LLMOutput string

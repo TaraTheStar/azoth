@@ -5,13 +5,12 @@
 > without. The word spans A to Z — built from the first and last letters
 > of the Latin, Greek, and Hebrew alphabets.*
 
-Shared foundation library for [ensō](https://github.com/TaraTheStar/enso),
-[namtar](https://github.com/TaraTheStar/namtar), and
-[familiar](https://github.com/TaraTheStar/familiar)/grimoire — the common
-substance inside every work, extracted so a fix lands once instead of
-three times.
+Shared foundation library for [ensō](https://github.com/TaraTheStar/enso)
+and [familiar](https://github.com/TaraTheStar/familiar)/grimoire — the common
+substance inside every work, extracted so a fix lands once instead of once
+in each.
 
-Nothing here is specific to those three. Each package takes its configuration
+Nothing here is specific to those two. Each package takes its configuration
 as a parameter and leaves policy to the caller, so they work standalone —
 `llm` in particular is a general OpenAI-compatible streaming client hardened
 for local models, and `netsec` a self-contained SSRF guard. It's
@@ -57,7 +56,7 @@ Two consumption styles, one implementation:
 // channel (ensō style)
 ch, err := client.Chat(ctx, req)
 
-// iterator (namtar / grimoire style)
+// iterator (grimoire style)
 for ev, err := range llm.Stream(ctx, client, req) { ... }
 ```
 
@@ -203,14 +202,14 @@ second plugin loader.
 
 `bus` (in-process pub/sub) was evaluated and deliberately left per-app: the
 two implementations share only a ~15-line fan-out idiom, and their valuable
-machinery (namtar's replay ring + sequence stamping vs. ensō's typed
+machinery (a daemon's replay ring + sequence stamping vs. ensō's typed
 wire-form + slow-consumer accounting) can't sit on a common core cleanly.
 
 Also intentionally out: config structs, store schemas and query surfaces,
 agent loops, memory designs, and embeddings — those are per-app products,
 not shared substance. Prefix-gated config env-expansion (the anti-secret-
 exfiltration rule both apps carry) was evaluated for sharing and held back:
-the threat model is common but the integration is not — namtar expands raw
+the threat model is common but the integration is not — one app expands raw
 TOML bytes before parse, ensō expands per-value after — so a shared
 primitive would be a behavior-changing migration, not a lift.
 

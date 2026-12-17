@@ -5,8 +5,8 @@ All notable changes to azoth are recorded here. The format follows
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Every release is an annotated tag whose message carries the same notes as
-its entry below. Entries are written for the three consumers — ensō,
-namtar, and familiar/grimoire — so anything that changes an import path, a
+its entry below. Entries are written for the consumers, ensō and
+familiar/grimoire among them, so anything that changes an import path, a
 type name, or an egress/IPC behaviour is called out explicitly.
 
 **Everything through v1.1.0 is retracted** (`retract [v0.1.0, v1.1.0]` in
@@ -140,7 +140,7 @@ Security release. No API change.
 - `golang.org/x/text` 0.36.0 → 0.40.0. GO-2026-5970 was reachable from
   `llm/openai.go`'s chat path — every consumer's request reaches
   `norm.Form` through `http.Client.Do` — so this is callable, not merely
-  present in the graph. Lands azoth on the version ensō and namtar already
+  present in the graph. Lands azoth on the version its consumers already
   use.
 - `golang.org/x/crypto` 0.50.0 → 0.52.0, closing thirteen advisories
   carried indirectly through the AWS and Google SDKs.
@@ -176,7 +176,7 @@ change between the two.
 
 ## 1.1.0 — 2026-07-23 — retracted
 
-Three additions, each extracted from a place where ensō and namtar had
+Three additions, each extracted from a place where two consumers had
 independently duplicated it.
 
 ### Added
@@ -278,7 +278,7 @@ change.
 
 - `netsec.IsDeniedIP` — the address-class classification deciding whether
   a model-supplied name may become an outbound TCP connection, extracted
-  from the copies in ensō and namtar so a newly recognised dangerous range
+  from the copies in two consumers so a newly recognised dangerous range
   closes on every egress path at once. Covers loopback, RFC1918 and
   RFC4193 ULA, link-local including cloud metadata, multicast,
   unspecified, CGNAT 100.64/10, 0.0.0.0/8, and broadcast; nil fails
