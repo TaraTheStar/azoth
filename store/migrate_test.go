@@ -4,6 +4,7 @@ package store
 
 import (
 	"database/sql"
+	"errors"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -99,6 +100,29 @@ func TestMigrate_OnlyNewerThanCursor(t *testing.T) {
 	}
 	if got := userVersion(t, db); got != 2 {
 		t.Fatalf("user_version = %d, want 2", got)
+	}
+}
+
+func TestMigrate_RefusesANewerDatabase(t *testing.T) {
+	db := openMem(t)
+	older := fstest.MapFS{
+		"m/0001_a.sql": {Data: []byte(`CREATE TABLE a (id INTEGER PRIMARY KEY);`)},
+	}
+	newer := fstest.MapFS{
+		"m/0001_a.sql": older["m/0001_a.sql"],
+		"m/0002_b.sql": {Data: []byte(`CREATE TABLE b (id INTEGER PRIMARY KEY);`)},
+	}
+	if err := Migrate(db, newer, "m"); err != nil {
+		t.Fatalf("Migrate: %v", err)
+	}
+	if err := Migrate(db, older, "m"); !errors.Is(err, ErrNewerDatabase) {
+		t.Fatalf("err = %v, want ErrNewerDatabase", err)
+	}
+	if got := userVersion(t, db); got != 2 {
+		t.Fatalf("user_version = %d, want it left at 2", got)
+	}
+	if err := Migrate(db, newer, "m"); err != nil {
+		t.Fatalf("Migrate with the newer set: %v", err)
 	}
 }
 

@@ -18,7 +18,13 @@ the module proxy and the rewritten history, kept for the record.
 
 ## [Unreleased]
 
-_Nothing yet._
+### Changed
+
+- **`store.Migrate` refuses a database newer than the program.** It used to
+  skip the versions it did not know and return nil, so an older build ran
+  against a schema it had never seen. It now returns the new
+  `store.ErrNewerDatabase` and leaves the database alone. A consumer that is
+  rolled back past a migration stops at start-up instead of running.
 
 ## [1.1.8] — 2026-10-31
 
