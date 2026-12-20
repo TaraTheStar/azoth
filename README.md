@@ -5,12 +5,12 @@
 > without. The word spans A to Z — built from the first and last letters
 > of the Latin, Greek, and Hebrew alphabets.*
 
-Shared foundation library for [ensō](https://github.com/TaraTheStar/enso)
-and [familiar](https://github.com/TaraTheStar/familiar)/grimoire — the common
-substance inside every work, extracted so a fix lands once instead of once
-in each.
+Shared foundation library for [ensō](https://github.com/TaraTheStar/enso),
+[familiar](https://github.com/TaraTheStar/familiar)/grimoire and
+[fintan](https://github.com/TaraTheStar/fintan) — the common substance inside
+every work, extracted so a fix lands once instead of once in each.
 
-Nothing here is specific to those two. Each package takes its configuration
+Nothing here is specific to those three. Each package takes its configuration
 as a parameter and leaves policy to the caller, so they work standalone —
 `llm` in particular is a general OpenAI-compatible streaming client hardened
 for local models, and `netsec` a self-contained SSRF guard. It's
