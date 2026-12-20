@@ -5,9 +5,9 @@ All notable changes to azoth are recorded here. The format follows
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Every release is an annotated tag whose message carries the same notes as
-its entry below. Entries are written for the consumers, ensō and
-familiar/grimoire among them, so anything that changes an import path, a
-type name, or an egress/IPC behaviour is called out explicitly.
+its entry below. Entries are written for the consumers, ensō,
+familiar/grimoire and fintan among them, so anything that changes an import
+path, a type name, or an egress/IPC behaviour is called out explicitly.
 
 **Everything through v1.1.0 is retracted** (`retract [v0.1.0, v1.1.0]` in
 `go.mod`): those tags carried a machine-specific absolute path inside a
