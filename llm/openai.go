@@ -143,7 +143,54 @@ type Event struct {
 	// configured timeout. The agent uses it to drive auto-recovery; other
 	// adapters leave it "" and recovery is a no-op for them.
 	FinishReason string
+	// Timings is set only on EventDone, and only by the OpenAI adapter. It
+	// says where the time of the call went, for a person working out why
+	// an answer was slow.
+	Timings *Timings
 }
+
+// Timings is where the time of one streamed call went.
+//
+// FirstChunk and Elapsed are measured here, from when the request was sent.
+// The rest is the server's own account, which llama.cpp gives in a
+// "timings" object on its last chunk; Reported is false when the server gave
+// none, and those fields are then zero.
+type Timings struct {
+	// FirstChunk is the wait for the first piece of the reply: loading the
+	// model, waiting behind other requests at the server, and reading the
+	// prompt. Zero when nothing arrived.
+	FirstChunk time.Duration
+	// Elapsed is the whole call, up to the end of the stream.
+	Elapsed time.Duration
+
+	Reported bool
+	// PromptTokens were read for this call; CachedTokens were reused from
+	// the server's cache and not read again.
+	PromptTokens int
+	CachedTokens int
+	PromptTime   time.Duration
+	// OutputTokens were written, reasoning included, in OutputTime.
+	OutputTokens int
+	OutputTime   time.Duration
+}
+
+// ErrFirstTokenTimeout matches, with errors.Is, the error for a server that
+// sent no part of a reply within FirstTokenTimeout. The error itself is a
+// *FirstTokenTimeoutError, which says how long that was.
+var ErrFirstTokenTimeout = errors.New("the model server sent no reply")
+
+// FirstTokenTimeoutError is the error for a call given up under
+// FirstTokenTimeout.
+type FirstTokenTimeoutError struct {
+	Wait time.Duration
+}
+
+func (e *FirstTokenTimeoutError) Error() string {
+	return fmt.Sprintf("%s in %s", ErrFirstTokenTimeout, e.Wait)
+}
+
+// Is makes errors.Is(err, ErrFirstTokenTimeout) hold.
+func (e *FirstTokenTimeoutError) Is(target error) bool { return target == ErrFirstTokenTimeout }
 
 // Finish-reason values the OpenAI adapter raises beyond the provider's
 // own "stop" / "length" / "tool_calls". Kept as constants so the agent's
@@ -190,6 +237,20 @@ type OpenAIClient struct {
 	// the same value works across a fast GPU and a slow large-context box.
 	// Zero disables the watchdog.
 	StallTimeout time.Duration
+
+	// FirstTokenTimeout bounds the wait from sending a request to the first
+	// piece of its reply, the one wait StallTimeout leaves open. Past it the
+	// request is abandoned with ErrFirstTokenTimeout: as an error from Chat
+	// when the server has not even begun its response, and as an EventError
+	// when it began one and sent nothing in it, either way a
+	// *FirstTokenTimeoutError. A server that has stopped answering otherwise
+	// holds the call for ever.
+	//
+	// The wait includes loading a model and reading the whole prompt, and a
+	// long prompt read again from the start can take minutes on a local
+	// server, so it must be set well above the slowest healthy start. Zero,
+	// the default, waits as long as it takes.
+	FirstTokenTimeout time.Duration
 
 	// LoopGuard enables mid-stream repetition detection — when the tail of
 	// the output collapses into a short repeating cycle, the stream is
@@ -439,8 +500,33 @@ func (c *OpenAIClient) Chat(ctx context.Context, req ChatRequest) (<-chan Event,
 	}
 	Debugf("POST %s/chat/completions\nbody: %s\n", c.Endpoint, data)
 
+	// noReply closes when FirstTokenTimeout passes with nothing received.
+	// Until the response begins, the request's context is what stops the
+	// wait; after that, the stream loop watches noReply itself, since a body
+	// is not closed by every transport when its context ends.
+	sent := time.Now()
+	ctx, cancel := context.WithCancelCause(ctx)
+	noReply := make(chan struct{})
+	var timer *time.Timer
+	if c.FirstTokenTimeout > 0 {
+		timer = time.AfterFunc(c.FirstTokenTimeout, func() {
+			close(noReply)
+			cancel(ErrFirstTokenTimeout)
+		})
+	}
+	timedOut := func() error {
+		return &FirstTokenTimeoutError{Wait: c.FirstTokenTimeout}
+	}
+
 	resp, err := c.doChatRequestRetryingStatus(ctx, data)
 	if err != nil {
+		if timer != nil {
+			timer.Stop()
+		}
+		cancel(nil)
+		if errors.Is(context.Cause(ctx), ErrFirstTokenTimeout) {
+			return nil, timedOut()
+		}
 		// All retries (if any) exhausted on a transport error: flip the
 		// indicator to Disconnected and start the recovery probe so the
 		// TUI clears the marker once the endpoint is back, even if the
@@ -457,7 +543,11 @@ func (c *OpenAIClient) Chat(ctx context.Context, req ChatRequest) (<-chan Event,
 
 	go func() {
 		defer close(eventCh)
+		defer cancel(nil)
 		defer resp.Body.Close()
+		if timer != nil {
+			defer timer.Stop()
+		}
 
 		acc := NewToolCallAccumulator()
 		sseDone := make(chan []byte)
@@ -470,6 +560,8 @@ func (c *OpenAIClient) Chat(ctx context.Context, req ChatRequest) (<-chan Event,
 		}
 
 		var lastUsage *ChunkUsage
+		var lastTimings *ChunkTimings
+		var firstChunk time.Duration
 		finishReason := ""
 
 		// drainSSE lets ParseSSE finish any pending send and exit instead
@@ -521,7 +613,8 @@ func (c *OpenAIClient) Chat(ctx context.Context, req ChatRequest) (<-chan Event,
 		for {
 			var raw []byte
 			var ok bool
-			if c.StallTimeout > 0 && started {
+			switch {
+			case c.StallTimeout > 0 && started:
 				timer := time.NewTimer(c.StallTimeout)
 				select {
 				case raw, ok = <-sseDone:
@@ -530,11 +623,28 @@ func (c *OpenAIClient) Chat(ctx context.Context, req ChatRequest) (<-chan Event,
 					abort(FinishStall)
 					break stream
 				}
-			} else {
+			case !started && timer != nil:
+				select {
+				case raw, ok = <-sseDone:
+				case <-noReply:
+				}
+			default:
 				raw, ok = <-sseDone
+			}
+			if !started && timer != nil && !timer.Stop() {
+				// The limit passed before anything arrived, or as the
+				// first chunk did. Either way the call is given up: its
+				// context is already cancelled.
+				resp.Body.Close()
+				drainSSE()
+				eventCh <- Event{Type: EventError, Error: timedOut()}
+				return
 			}
 			if !ok {
 				break
+			}
+			if !started {
+				firstChunk = time.Since(sent)
 			}
 			started = true
 
@@ -593,6 +703,9 @@ func (c *OpenAIClient) Chat(ctx context.Context, req ChatRequest) (<-chan Event,
 			if chunk.Usage != nil {
 				lastUsage = chunk.Usage
 			}
+			if chunk.Timings != nil {
+				lastTimings = chunk.Timings
+			}
 		}
 
 		// A scan/read error (truncated body, or a line past maxSSELineBytes)
@@ -638,8 +751,21 @@ func (c *OpenAIClient) Chat(ctx context.Context, req ChatRequest) (<-chan Event,
 			eventCh <- Event{Type: EventUsage, Usage: usage}
 		}
 
-		eventCh <- Event{Type: EventDone, FinishReason: finishReason}
+		timings := &Timings{FirstChunk: firstChunk, Elapsed: time.Since(sent)}
+		if t := lastTimings; t != nil {
+			timings.Reported = true
+			timings.PromptTokens, timings.CachedTokens = t.PromptN, t.CacheN
+			timings.PromptTime = msDuration(t.PromptMS)
+			timings.OutputTokens = t.PredictedN
+			timings.OutputTime = msDuration(t.PredictedMS)
+		}
+		eventCh <- Event{Type: EventDone, FinishReason: finishReason, Timings: timings}
 	}()
 
 	return eventCh, nil
+}
+
+// msDuration turns a server's count of milliseconds into a duration.
+func msDuration(ms float64) time.Duration {
+	return time.Duration(ms * float64(time.Millisecond))
 }

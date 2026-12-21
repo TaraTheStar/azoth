@@ -18,6 +18,18 @@ the module proxy and the rewritten history, kept for the record.
 
 ## [Unreleased]
 
+### Added
+
+- **`llm.OpenAIClient.FirstTokenTimeout`** bounds the wait for the first
+  piece of a reply, which `StallTimeout` leaves open. Past it the call ends
+  with a `*llm.FirstTokenTimeoutError`, which matches the new
+  `llm.ErrFirstTokenTimeout` and says how long it waited. Zero, the default,
+  keeps the unbounded wait.
+- **`llm.Event.Timings`** on `EventDone` from the OpenAI adapter: the wait
+  for the first chunk and the whole call as measured by the client, and
+  llama.cpp's own `timings` (tokens read, reused and written, and how long
+  each took) when the server sends them. New wire type `llm.ChunkTimings`.
+
 ## [1.2.0] — 2026-12-16
 
 Security release, and one behaviour change in `store`. Adds
