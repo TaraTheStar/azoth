@@ -8,6 +8,16 @@ updates:
     # fixed by bumping it here, and by default Dependabot never does.
     allow:
       - dependency-type: all
+    # Every bump edits the same lines of go.mod and go.sum, so separate PRs
+    # conflict with each other as they merge. Majors stay on their own: they
+    # are not auto-merged, and would hold the rest of the group back.
+    groups:
+      go-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: github-actions
     directory: "/"
