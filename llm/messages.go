@@ -420,6 +420,18 @@ type ChatResponseDelta struct {
 type ChatCompletionChunk struct {
 	Choices []ChunkChoice `json:"choices"`
 	Usage   *ChunkUsage   `json:"usage,omitempty"`
+	Timings *ChunkTimings `json:"timings,omitempty"`
+}
+
+// ChunkTimings is llama.cpp's account of where a call's time went, sent on
+// the last chunk of a stream. Other servers send none. Translated to Timings
+// in the adapter.
+type ChunkTimings struct {
+	CacheN      int     `json:"cache_n"`
+	PromptN     int     `json:"prompt_n"`
+	PromptMS    float64 `json:"prompt_ms"`
+	PredictedN  int     `json:"predicted_n"`
+	PredictedMS float64 `json:"predicted_ms"`
 }
 
 // ChunkUsage carries OpenAI's per-turn token counts. prompt_tokens is
