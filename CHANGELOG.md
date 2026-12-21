@@ -18,6 +18,10 @@ the module proxy and the rewritten history, kept for the record.
 
 ## [Unreleased]
 
+## [1.3.0] — 2026-12-21
+
+Feature release. Adds to `llm`; nothing is removed or renamed.
+
 ### Added
 
 - **`llm.OpenAIClient.FirstTokenTimeout`** bounds the wait for the first
@@ -29,6 +33,17 @@ the module proxy and the rewritten history, kept for the record.
   for the first chunk and the whole call as measured by the client, and
   llama.cpp's own `timings` (tokens read, reused and written, and how long
   each took) when the server sends them. New wire type `llm.ChunkTimings`.
+
+### Other
+
+- Dependency bumps collected since v1.2.0, all via Dependabot:
+  `aws-sdk-go-v2/config` 1.33.23 → 1.34.2,
+  `aws-sdk-go-v2/service/bedrockruntime` 1.64.3 → 1.66.2,
+  `google.golang.org/genai` 1.80.0 → 1.84.0, `modernc.org/sqlite` 1.63.0 →
+  1.64.0, `golang.org/x/net` 0.64.0 → 0.65.0, `golang.org/x/crypto` 0.60.0 →
+  0.62.0, `golang.org/x/text` 0.44.0 → 0.45.0, and the transitive AWS, Google
+  Cloud, OpenTelemetry and gRPC packages. Dependabot now groups minor and
+  patch bumps into one PR.
 
 ## [1.2.0] — 2026-12-16
 
@@ -359,7 +374,8 @@ Initial extraction of ensō's OpenAI-compatible LLM client.
 - `llm/llmtest` — programmable `ChatClient` mock: scheduled `Script`
   turns, recorded `Calls`, and `NewT` for leftover-script assertions.
 
-[Unreleased]: https://github.com/TaraTheStar/azoth/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/TaraTheStar/azoth/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/TaraTheStar/azoth/releases/tag/v1.3.0
 [1.2.0]: https://github.com/TaraTheStar/azoth/releases/tag/v1.2.0
 [1.1.8]: https://github.com/TaraTheStar/azoth/releases/tag/v1.1.8
 [1.1.7]: https://github.com/TaraTheStar/azoth/releases/tag/v1.1.7
